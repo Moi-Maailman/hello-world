@@ -1,6 +1,6 @@
 import ReviewForm from "./ReviewForm";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 
 const API_URL = `${import.meta.env.VITE_BACKEND_URL}/api`;
 
@@ -8,6 +8,7 @@ function ReviewsPage() {
     const { id } = useParams();
     const [quiz, setQuiz] = useState(null);
     const [reviews, setReviews] = useState([]);
+    const [showForm, setShowForm] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -17,6 +18,7 @@ function ReviewsPage() {
                 if (!response.ok) {
                     throw new Error(`Request failed with status ${response.status}`);
                 }
+
                 return response.json();
             });
 
@@ -28,67 +30,103 @@ function ReviewsPage() {
                 setQuiz(quizData);
                 setReviews(reviewData);
             })
-            .catch((err) => setError(err.message))
-            .finally(() => setLoading(false));
+            .catch((requestError) => {
+                setError(requestError.message);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, [id]);
 
-    if (loading) return <p>Loading reviews...</p>;
-    if (error) return <p className="error">Could not load reviews: {error}</p>;
+    if (loading) {
+        return (
+            <main className="reviews-page">
+                <p>Loading reviews...</p>
+            </main>
+        );
+    }
+
+    if (error) {
+        return (
+            <main className="reviews-page">
+                <p className="error">Could not load reviews: {error}</p>
+            </main>
+        );
+    }
+
     const averageRating =
         reviews.length === 0
             ? 0
             : reviews.reduce((sum, review) => sum + review.rating, 0) /
             reviews.length;
 
+    const handleReviewAdded = (review) => {
+        setReviews((currentReviews) => [review, ...currentReviews]);
+        setShowForm(false);
+    };
+
+    if (showForm) {
+        return (
+            <main className="review-form-page">
+                <h1>Add a review for "{quiz.name}"</h1>
+
+                <ReviewForm
+                    quizId={id}
+                    onReviewAdded={handleReviewAdded}
+                />
+
+                <button
+                    type="button"
+                    className="back-to-reviews"
+                    onClick={() => setShowForm(false)}
+                >
+                    Back to reviews
+                </button>
+            </main>
+        );
+    }
+
     return (
-        <div>
+        <main className="reviews-page">
             <h1>Reviews of "{quiz.name}"</h1>
 
-            <section className="review-summary" aria-label="Review summary">
-                <p>
-                    <strong>{reviews.length}</strong>{" "}
-                    {reviews.length === 1 ? "review" : "reviews"}
-                </p>
+            <p className="review-summary">
+                {reviews.length === 0
+                    ? "No rating average yet. 0 reviews."
+                    : `${averageRating.toFixed(1)} rating average based on ${reviews.length
+                    } ${reviews.length === 1 ? "review" : "reviews"}.`}
+            </p>
 
-                <p>
-                    <strong>
-                        {reviews.length === 0
-                            ? "No rating"
-                            : averageRating.toFixed(1)}
-                    </strong>
-                    {reviews.length > 0 && " / 5 average"}
-                </p>
-            </section>
-
-            <ReviewForm
-                quizId={id}
-                onReviewAdded={(review) => setReviews([review, ...reviews])}
-            />
+            <button
+                type="button"
+                className="review-form-toggle"
+                onClick={() => setShowForm((visible) => !visible)}
+            >
+                Write your review
+            </button>
 
             {reviews.length === 0 ? (
-                <p>No reviews yet.</p>
+                <p className="empty-reviews">No reviews yet.</p>
             ) : (
                 <ul className="review-list">
                     {reviews.map((review) => (
-                        <li key={review.id} className="quiz-card">
-                            <h3>{review.nickname}</h3>
-                            <p>
-                                <strong>Rating:</strong> {"★".repeat(review.rating)}
-                                {"☆".repeat(5 - review.rating)} ({review.rating}/5)
-                            </p>
+                        <li key={review.id} className="review-card">
+                            <h2>{review.nickname}</h2>
+
+                            <p>Rating: {review.rating}/5</p>
+
                             <p>{review.text}</p>
-                            <p>
-                                <small>
-                                    Written on {new Date(review.createdAt).toLocaleDateString("fi-FI")}
-                                </small>
-                            </p>
+
+                            <time dateTime={review.createdAt}>
+                                Written on:{" "}
+                                {new Date(review.createdAt).toLocaleDateString("fi-FI")}
+                            </time>
                         </li>
                     ))}
                 </ul>
             )}
 
-            <Link to="/">Back to quizzes</Link>
-        </div>
+        </main>
     );
 }
 
