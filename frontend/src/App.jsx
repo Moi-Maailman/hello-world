@@ -4,6 +4,7 @@ import QuizPage from "./pages/QuizPage";
 import CategoryQuizzesPage from "./pages/CategoryQuizzesPage";
 import CategoryListPage from "./pages/CategoryListPage";
 import QuizResultsPage from "./pages/QuizResultsPage";
+import QuizReviewsPage from "./pages/QuizReviewsPage";
 import "./App.css";
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         <Route path="/quizzes/:id/results" element={<QuizResultsPage />} />
         <Route path="/categories" element={<CategoryListPage />} />
         <Route path="/categories/:id/quizzes" element={<CategoryQuizzesPage />} />
+        <Route path="/quizzes/:id/reviews" element={<QuizReviewsPage />} />
       </Routes>
     </BrowserRouter>
   );
