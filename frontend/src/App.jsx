@@ -1,3 +1,4 @@
+import ReviewsPage from "./pages/ReviewsPage";
 import { BrowserRouter, Link, Route, Routes } from "react-router";
 import QuizListPage from "./pages/QuizListPage";
 import QuizPage from "./pages/QuizPage";
@@ -27,6 +28,7 @@ function App() {
         <Route path="/quizzes/:id/results" element={<QuizResultsPage />} />
         <Route path="/categories" element={<CategoryListPage />} />
         <Route path="/categories/:id/quizzes" element={<CategoryQuizzesPage />} />
+        <Route path="/quizzes/:id/reviews" element={<ReviewsPage />} />
       </Routes>
     </BrowserRouter>
   );
