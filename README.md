@@ -163,3 +163,8 @@ npm run build
 [Sprint 1 Retrospective](https://edu.flinga.fi/s/EQYG8HZ)
 
 [Sprint 2 Retrospective](https://edu.flinga.fi/s/EBY7JEN)
+
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
