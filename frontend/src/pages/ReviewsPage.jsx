@@ -1,3 +1,4 @@
+import ReviewForm from "./ReviewForm";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
@@ -38,7 +39,10 @@ function ReviewsPage() {
         <div>
             <h1>Reviews of "{quiz.name}"</h1>
 
-            {/* U1.5: review form goes here */}
+            <ReviewForm
+                quizId={id}
+                onReviewAdded={(review) => setReviews([review, ...reviews])}
+            />
 
             {reviews.length === 0 ? (
                 <p>No reviews yet.</p>
