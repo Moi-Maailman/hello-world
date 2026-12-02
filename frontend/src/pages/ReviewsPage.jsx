@@ -34,10 +34,31 @@ function ReviewsPage() {
 
     if (loading) return <p>Loading reviews...</p>;
     if (error) return <p className="error">Could not load reviews: {error}</p>;
+    const averageRating =
+        reviews.length === 0
+            ? 0
+            : reviews.reduce((sum, review) => sum + review.rating, 0) /
+            reviews.length;
 
     return (
         <div>
             <h1>Reviews of "{quiz.name}"</h1>
+
+            <section className="review-summary" aria-label="Review summary">
+                <p>
+                    <strong>{reviews.length}</strong>{" "}
+                    {reviews.length === 1 ? "review" : "reviews"}
+                </p>
+
+                <p>
+                    <strong>
+                        {reviews.length === 0
+                            ? "No rating"
+                            : averageRating.toFixed(1)}
+                    </strong>
+                    {reviews.length > 0 && " / 5 average"}
+                </p>
+            </section>
 
             <ReviewForm
                 quizId={id}
