@@ -20,6 +20,12 @@ import fi.haagahelia.hello_world.domain.QuizRepository;
 import fi.haagahelia.hello_world.domain.Review;
 import fi.haagahelia.hello_world.domain.ReviewRepository;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import fi.haagahelia.hello_world.dto.ReviewRequestDTO;
+
 @RestController
 @RequestMapping("/api")
 @CrossOrigin(origins = "*")
@@ -50,5 +56,30 @@ public class ReviewRestController {
     public List<Review> getQuizReviews(@PathVariable Long id) {
         findQuiz(id);
         return reviewRepository.findByQuizIdOrderByCreatedAtDesc(id);
+    }
+
+    // U1.3: add a review to a quiz
+    @Operation(summary = "Add a review to a quiz", description = "Creates a review for the quiz with the provided id. The request body contains the reviewer's nickname, a rating from 1 to 5 and the review text.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Review created successfully"),
+            @ApiResponse(responseCode = "400", description = "Nickname or text is missing, or rating is not between 1 and 5"),
+            @ApiResponse(responseCode = "404", description = "Quiz with the provided id does not exist")
+    })
+    @PostMapping("/quizzes/{id}/reviews")
+    public ResponseEntity<Review> createReview(@PathVariable Long id, @RequestBody ReviewRequestDTO request) {
+        Quiz quiz = findQuiz(id);
+
+        if (request == null || request.nickname() == null || request.nickname().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nickname is required");
+        }
+        if (request.text() == null || request.text().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Review text is required");
+        }
+        if (request.rating() == null || request.rating() < 1 || request.rating() > 5) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rating must be between 1 and 5");
+        }
+
+        Review review = new Review(request.nickname().trim(), request.rating(), request.text().trim(), quiz);
+        return ResponseEntity.status(HttpStatus.CREATED).body(reviewRepository.save(review));
     }
 }
