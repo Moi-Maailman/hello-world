@@ -65,6 +65,7 @@ function QuizListPage() {
                 <strong>Added on:</strong> {new Date(quiz.createdAt).toLocaleDateString("fi-FI")}
               </p>
               <Link to={`/quizzes/${quiz.id}/results`}>See results</Link>
+              <Link to={`/quizzes/${quiz.id}/reviews`}>See reviews</Link>
             </li>
           ))}
         </ul>
