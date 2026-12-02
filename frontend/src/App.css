@@ -156,3 +156,57 @@ main {
   border-bottom: 1px solid #ddd;
   text-align: left;
 }
+
+.reviews-link,
+.back-link {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  color: #1976d2;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.review-summary {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.review-summary p {
+  min-width: 150px;
+  margin: 0;
+  padding: 1rem;
+  border-radius: 8px;
+  background: #e8f1fb;
+}
+
+.review-list {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.review-card {
+  padding: 1rem;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  background: white;
+}
+
+.review-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.review-card time {
+  color: #666666;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 500px) {
+  .review-summary {
+    flex-direction: column;
+  }
+}
