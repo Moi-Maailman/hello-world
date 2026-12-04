@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -81,5 +82,16 @@ public class ReviewRestController {
 
         Review review = new Review(request.nickname().trim(), request.rating(), request.text().trim(), quiz);
         return ResponseEntity.status(HttpStatus.CREATED).body(reviewRepository.save(review));
+    }
+
+    // U3.1: delete a review
+    @DeleteMapping("/reviews/{id}")
+    public ResponseEntity<Void> deleteReview(@PathVariable Long id) {
+        if (!reviewRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Review with id " + id + " does not exist");
+        }
+
+        reviewRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }
