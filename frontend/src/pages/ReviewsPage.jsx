@@ -125,7 +125,7 @@ function ReviewsPage() {
             >
                 Write your review
             </button>
-
+            {deleteError && <p className="error">{deleteError}</p>}
             {reviews.length === 0 ? (
                 <p className="empty-reviews">No reviews yet.</p>
             ) : (
@@ -142,6 +142,14 @@ function ReviewsPage() {
                                 Written on:{" "}
                                 {new Date(review.createdAt).toLocaleDateString("fi-FI")}
                             </time>
+
+                            <button
+                                type="button"
+                                className="review-delete-button"
+                                onClick={() => handleDeleteReview(review.id)}
+                            >
+                                Delete
+                            </button>
                         </li>
                     ))}
                 </ul>
