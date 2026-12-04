@@ -10,7 +10,7 @@ function ReviewsPage() {
     const [reviews, setReviews] = useState([]);
     const [showForm, setShowForm] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [deleteError, setDeleteError] = useState("");
 
     useEffect(() => {
         const fetchJson = (url) =>
@@ -64,7 +64,28 @@ function ReviewsPage() {
         setReviews((currentReviews) => [review, ...currentReviews]);
         setShowForm(false);
     };
+    // U3.3: delete a review
+    const handleDeleteReview = (reviewId) => {
+        if (!window.confirm("Are you sure you want to delete this review?")) {
+            return;
+        }
 
+        setDeleteError("");
+
+        fetch(`${API_URL}/reviews/${reviewId}`, { method: "DELETE" })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`Request failed with status ${response.status}`);
+                }
+
+                setReviews((currentReviews) =>
+                    currentReviews.filter((review) => review.id !== reviewId)
+                );
+            })
+            .catch((requestError) => {
+                setDeleteError(`Could not delete the review: ${requestError.message}`);
+            });
+    };
     if (showForm) {
         return (
             <main className="review-form-page">
