@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,7 +30,7 @@ import fi.haagahelia.hello_world.dto.ReviewRequestDTO;
 @RestController
 @RequestMapping("/api")
 @CrossOrigin(origins = "*")
-@Tag(name = "Reviews", description = "Operations for retrieving and adding quiz reviews")
+@Tag(name = "Reviews", description = "Operations for retrieving, adding and deleting quiz reviews")
 public class ReviewRestController {
 
     private final ReviewRepository reviewRepository;
@@ -81,5 +82,21 @@ public class ReviewRestController {
 
         Review review = new Review(request.nickname().trim(), request.rating(), request.text().trim(), quiz);
         return ResponseEntity.status(HttpStatus.CREATED).body(reviewRepository.save(review));
+    }
+
+    // U3.1: delete a review
+    @Operation(summary = "Delete a review", description = "Deletes the review with the provided id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Review deleted successfully"),
+            @ApiResponse(responseCode = "404", description = "Review with the provided id does not exist")
+    })
+    @DeleteMapping("/reviews/{id}")
+    public ResponseEntity<Void> deleteReview(@PathVariable Long id) {
+        if (!reviewRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Review with id " + id + " does not exist");
+        }
+
+        reviewRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

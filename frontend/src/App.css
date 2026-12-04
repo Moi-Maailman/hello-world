@@ -426,7 +426,22 @@ main {
   color: #222222;
   font-size: 1.1rem;
 }
+.review-delete-button {
+  display: block;
+  margin-top: 1.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d32f2f;
+  font: inherit;
+  font-size: 1.1rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
+.review-delete-button:hover {
+  color: #9a0007;
+}
 .empty-reviews {
   margin: 0 0 2rem;
 }
