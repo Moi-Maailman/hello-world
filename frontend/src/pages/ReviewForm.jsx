@@ -2,10 +2,13 @@ import { useState } from "react";
 
 const API_URL = `${import.meta.env.VITE_BACKEND_URL}/api`;
 
-function ReviewForm({ quizId, onReviewAdded }) {
-    const [nickname, setNickname] = useState("");
-    const [rating, setRating] = useState(4);
-    const [text, setText] = useState("");
+// U4.4: the same form is used for adding and editing a review.
+// When the review prop is given, the form edits that review.
+function ReviewForm({ quizId, review, onReviewAdded, onReviewUpdated }) {
+    const isEditing = Boolean(review);
+    const [nickname, setNickname] = useState(review ? review.nickname : "");
+    const [rating, setRating] = useState(review ? review.rating : 4);
+    const [text, setText] = useState(review ? review.text : "");
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
@@ -19,8 +22,12 @@ function ReviewForm({ quizId, onReviewAdded }) {
         }
 
         setSubmitting(true);
-        fetch(`${API_URL}/quizzes/${quizId}/reviews`, {
-            method: "POST",
+        const url = isEditing
+            ? `${API_URL}/reviews/${review.id}`
+            : `${API_URL}/quizzes/${quizId}/reviews`;
+
+        fetch(url, {
+            method: isEditing ? "PUT" : "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nickname, rating: Number(rating), text }),
         })
@@ -33,6 +40,10 @@ function ReviewForm({ quizId, onReviewAdded }) {
                 return response.json();
             })
             .then((savedReview) => {
+                if (isEditing) {
+                    onReviewUpdated(savedReview);
+                    return;
+                }
                 onReviewAdded(savedReview);
                 setNickname("");
                 setRating(4);
@@ -89,7 +100,11 @@ function ReviewForm({ quizId, onReviewAdded }) {
             {error && <p className="error">{error}</p>}
 
             <button type="submit" disabled={submitting}>
-                {submitting ? "Saving..." : "Submit your review"}
+                {submitting
+                    ? "Saving..."
+                    : isEditing
+                        ? "Save changes"
+                        : "Submit your review"}
             </button>
         </form>
     );
