@@ -10,7 +10,9 @@ function ReviewsPage() {
     const [reviews, setReviews] = useState([]);
     const [showForm, setShowForm] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
     const [deleteError, setDeleteError] = useState("");
+    const [editingReview, setEditingReview] = useState(null);
 
     useEffect(() => {
         const fetchJson = (url) =>
@@ -64,6 +66,16 @@ function ReviewsPage() {
         setReviews((currentReviews) => [review, ...currentReviews]);
         setShowForm(false);
     };
+    // U4.5: replace the edited review in the list
+    const handleReviewUpdated = (updatedReview) => {
+        setReviews((currentReviews) =>
+            currentReviews.map((review) =>
+                review.id === updatedReview.id ? updatedReview : review
+            )
+        );
+        setEditingReview(null);
+    };
+
     // U3.3: delete a review
     const handleDeleteReview = (reviewId) => {
         if (!window.confirm("Are you sure you want to delete this review?")) {
@@ -86,6 +98,27 @@ function ReviewsPage() {
                 setDeleteError(`Could not delete the review: ${requestError.message}`);
             });
     };
+    if (editingReview) {
+        return (
+            <main className="review-form-page">
+                <h1>Edit your review for "{quiz.name}"</h1>
+
+                <ReviewForm
+                    review={editingReview}
+                    onReviewUpdated={handleReviewUpdated}
+                />
+
+                <button
+                    type="button"
+                    className="back-to-reviews"
+                    onClick={() => setEditingReview(null)}
+                >
+                    Back to reviews
+                </button>
+            </main>
+        );
+    }
+
     if (showForm) {
         return (
             <main className="review-form-page">
@@ -142,6 +175,14 @@ function ReviewsPage() {
                                 Written on:{" "}
                                 {new Date(review.createdAt).toLocaleDateString("fi-FI")}
                             </time>
+
+                            <button
+                                type="button"
+                                className="review-edit-button"
+                                onClick={() => setEditingReview(review)}
+                            >
+                                Edit
+                            </button>
 
                             <button
                                 type="button"

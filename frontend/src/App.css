@@ -296,7 +296,7 @@ main {
   display: block;
 }
 
-.outlined-field > span {
+.outlined-field>span {
   position: absolute;
   z-index: 1;
   top: -0.65rem;
@@ -426,8 +426,27 @@ main {
   color: #222222;
   font-size: 1.1rem;
 }
+
+.review-edit-button {
+  display: inline-block;
+  margin-top: 1.25rem;
+  margin-right: 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1565c0;
+  font: inherit;
+  font-size: 1.1rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.review-edit-button:hover {
+  color: #0d47a1;
+}
+
 .review-delete-button {
-  display: block;
+  display: inline-block;
   margin-top: 1.25rem;
   padding: 0;
   border: 0;
@@ -442,6 +461,7 @@ main {
 .review-delete-button:hover {
   color: #9a0007;
 }
+
 .empty-reviews {
   margin: 0 0 2rem;
 }
@@ -483,4 +503,9 @@ main {
   .review-card {
     padding: 1.25rem;
   }
+
+}
+
+.review-card time {
+  display: block;
 }
