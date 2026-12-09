@@ -37,38 +37,61 @@ function QuizListPage() {
   if (error) {
     return (
       <main>
-        <h1>Available quizzes</h1>
+        <h1>Quizzes</h1>
         <p className="error">Could not load quizzes: {error}</p>
       </main>
     );
   }
 
   return (
-    <main>
-      <h1>Available quizzes</h1>
+    <main className="quiz-list-page">
+      <h1>Quizzes</h1>
 
       {quizzes.length === 0 ? (
         <p>No published quizzes are currently available.</p>
       ) : (
-        <ul className="quiz-list">
-          {quizzes.map((quiz) => (
-            <li key={quiz.id} className="quiz-card">
-              <h2><Link to={`/quizzes/${quiz.id}`}>{quiz.name}</Link></h2>
-              <p>{quiz.description}</p>
-              <p>
-                <strong>Course:</strong> {quiz.courseCode}
-              </p>
-              <p>
-                <strong>Category:</strong> {quiz.category ? quiz.category.name : "-"}
-              </p>
-              <p>
-                <strong>Added on:</strong> {new Date(quiz.createdAt).toLocaleDateString("fi-FI")}
-              </p>
-              <Link to={`/quizzes/${quiz.id}/results`}>See results</Link>
-              <Link to={`/quizzes/${quiz.id}/reviews`}>See reviews</Link>
-            </li>
-          ))}
-        </ul>
+        <div className="quiz-table-wrapper">
+          <table className="quiz-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Course</th>
+                <th>Category</th>
+                <th>Added on</th>
+                <th aria-label="Results" />
+                <th aria-label="Reviews" />
+              </tr>
+            </thead>
+            <tbody>
+              {quizzes.map((quiz) => (
+                <tr key={quiz.id}>
+                  <td>
+                    <Link to={`/quizzes/${quiz.id}`}>{quiz.name}</Link>
+                  </td>
+                  <td>{quiz.description}</td>
+                  <td>{quiz.courseCode}</td>
+                  <td>
+                    {quiz.category ? (
+                      <Link to={`/categories/${quiz.category.id}/quizzes`}>
+                        {quiz.category.name}
+                      </Link>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
+                  <td>{new Date(quiz.createdAt).toLocaleDateString("fi-FI")}</td>
+                  <td>
+                    <Link to={`/quizzes/${quiz.id}/results`}>See results</Link>
+                  </td>
+                  <td>
+                    <Link to={`/quizzes/${quiz.id}/reviews`}>See reviews</Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </main>
   );

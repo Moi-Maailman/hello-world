@@ -4,12 +4,13 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.bind.annotation.PutMapping;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -22,6 +23,7 @@ import fi.haagahelia.hello_world.domain.ReviewRepository;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import fi.haagahelia.hello_world.dto.ReviewRequestDTO;
@@ -29,7 +31,7 @@ import fi.haagahelia.hello_world.dto.ReviewRequestDTO;
 @RestController
 @RequestMapping("/api")
 @CrossOrigin(origins = "*")
-@Tag(name = "Reviews", description = "Operations for retrieving and adding quiz reviews")
+@Tag(name = "Reviews", description = "Operations for retrieving, adding, editing and deleting quiz reviews")
 public class ReviewRestController {
 
     private final ReviewRepository reviewRepository;
@@ -83,7 +85,29 @@ public class ReviewRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(reviewRepository.save(review));
     }
 
+    // U3.1: delete a review
+    @Operation(summary = "Delete a review", description = "Deletes the review with the provided id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Review deleted successfully"),
+            @ApiResponse(responseCode = "404", description = "Review with the provided id does not exist")
+    })
+    @DeleteMapping("/reviews/{id}")
+    public ResponseEntity<Void> deleteReview(@PathVariable Long id) {
+        if (!reviewRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Review with id " + id + " does not exist");
+        }
+
+        reviewRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
     // U4.1: edit a review
+    @Operation(summary = "Edit a review", description = "Updates the nickname, rating and text of the review with the provided id")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Review updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Nickname or text is missing, or rating is not between 1 and 5"),
+            @ApiResponse(responseCode = "404", description = "Review with the provided id does not exist")
+    })
     @PutMapping("/reviews/{id}")
     public Review updateReview(@PathVariable Long id, @RequestBody ReviewRequestDTO request) {
         Review review = reviewRepository.findById(id)

@@ -4,7 +4,7 @@ const API_URL = `${import.meta.env.VITE_BACKEND_URL}/api`;
 
 function ReviewForm({ quizId, onReviewAdded }) {
     const [nickname, setNickname] = useState("");
-    const [rating, setRating] = useState(5);
+    const [rating, setRating] = useState(4);
     const [text, setText] = useState("");
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -35,7 +35,7 @@ function ReviewForm({ quizId, onReviewAdded }) {
             .then((savedReview) => {
                 onReviewAdded(savedReview);
                 setNickname("");
-                setRating(5);
+                setRating(4);
                 setText("");
             })
             .catch((err) => setError(err.message))
@@ -44,33 +44,52 @@ function ReviewForm({ quizId, onReviewAdded }) {
 
     return (
         <form onSubmit={handleSubmit} className="review-form">
-            <h2>Write a review</h2>
-
-            <label>
-                Nickname
-                <input type="text" value={nickname} onChange={(e) => setNickname(e.target.value)} />
+            <label className="outlined-field">
+                <span>Nickname *</span>
+                <input
+                    type="text"
+                    value={nickname}
+                    onChange={(event) => setNickname(event.target.value)}
+                    required
+                />
             </label>
 
-            <label>
-                Rating
-                <select value={rating} onChange={(e) => setRating(e.target.value)}>
-                    <option value={5}>5 - Excellent</option>
-                    <option value={4}>4 - Good</option>
-                    <option value={3}>3 - Ok</option>
-                    <option value={2}>2 - Poor</option>
-                    <option value={1}>1 - Bad</option>
-                </select>
-            </label>
+            <fieldset className="rating-fieldset">
+                <legend>Rating *</legend>
+                {[
+                    [1, "Useless"],
+                    [2, "Poor"],
+                    [3, "Ok"],
+                    [4, "Good"],
+                    [5, "Excellent"],
+                ].map(([value, label]) => (
+                    <label key={value} className="rating-option">
+                        <input
+                            type="radio"
+                            name="rating"
+                            value={value}
+                            checked={rating === value}
+                            onChange={() => setRating(value)}
+                        />
+                        <span>{value} - {label}</span>
+                    </label>
+                ))}
+            </fieldset>
 
-            <label>
-                Review
-                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} />
+            <label className="outlined-field review-text-field">
+                <span>Review *</span>
+                <textarea
+                    value={text}
+                    onChange={(event) => setText(event.target.value)}
+                    rows={2}
+                    required
+                />
             </label>
 
             {error && <p className="error">{error}</p>}
 
             <button type="submit" disabled={submitting}>
-                {submitting ? "Saving..." : "Submit review"}
+                {submitting ? "Saving..." : "Submit your review"}
             </button>
         </form>
     );

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import QuestionCard from "../components/QuestionCard";
 
 const API_URL = `${import.meta.env.VITE_BACKEND_URL}/api`;
@@ -76,6 +76,10 @@ function QuizPage() {
         {" - "}Course: {quiz.courseCode}
         {" - "}Category: {quiz.category ? quiz.category.name : "-"}
       </p>
+
+      <Link to={`/quizzes/${id}/reviews`} className="reviews-link">
+        See quiz reviews
+      </Link>
 
       {questions.length === 0 ? (
         <p>This quiz has no questions yet.</p>

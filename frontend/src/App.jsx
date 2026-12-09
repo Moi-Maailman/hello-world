@@ -1,5 +1,5 @@
 import ReviewsPage from "./pages/ReviewsPage";
-import { BrowserRouter, Link, Route, Routes } from "react-router";
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
 import QuizListPage from "./pages/QuizListPage";
 import QuizPage from "./pages/QuizPage";
 import CategoryQuizzesPage from "./pages/CategoryQuizzesPage";
@@ -14,12 +14,23 @@ function App() {
         <Link to="/" className="navbar-brand">
           Quizzer
         </Link>
-        <Link to="/" className="navbar-link">
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) =>
+            `navbar-link${isActive ? " active" : ""}`
+          }
+        >
           Quizzes
-        </Link>
-        <Link to="/categories" className="navbar-link">
+        </NavLink>
+        <NavLink
+          to="/categories"
+          className={({ isActive }) =>
+            `navbar-link${isActive ? " active" : ""}`
+          }
+        >
           Categories
-        </Link>
+        </NavLink>
       </nav>
 
       <Routes>
