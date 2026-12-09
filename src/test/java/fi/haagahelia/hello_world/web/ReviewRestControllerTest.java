@@ -3,7 +3,10 @@ package fi.haagahelia.hello_world.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
+import org.springframework.http.MediaType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,5 +76,83 @@ class ReviewRestControllerTest {
         this.mockMvc.perform(delete("/api/reviews/999999"))
                 // Assert
                 .andExpect(status().isNotFound());
+    }
+
+    // U4.3: editing a review
+
+    @Test
+    public void updateReviewUpdatesReviewWhenRequestIsValid() throws Exception {
+        // Arrange
+        Quiz quiz = quizRepository.save(new Quiz("Java Basics", "Test your Java knowledge", "SOF001", true));
+        Review review = reviewRepository.save(new Review("Student", 3, "Okay quiz", quiz));
+        String requestBody = """
+                { "nickname": "Minh", "rating": 5, "text": "Great quiz!" }
+                """;
+
+        // Act
+        this.mockMvc.perform(put("/api/reviews/" + review.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                // Assert
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nickname").value("Minh"))
+                .andExpect(jsonPath("$.rating").value(5))
+                .andExpect(jsonPath("$.text").value("Great quiz!"));
+
+        Review updatedReview = reviewRepository.findById(review.getId()).orElseThrow();
+        assertThat(updatedReview.getRating()).isEqualTo(5);
+        assertThat(updatedReview.getText()).isEqualTo("Great quiz!");
+    }
+
+    @Test
+    public void updateReviewReturnsErrorWhenReviewDoesNotExist() throws Exception {
+        // Arrange
+        String requestBody = """
+                { "nickname": "Minh", "rating": 5, "text": "Great quiz!" }
+                """;
+
+        // Act
+        this.mockMvc.perform(put("/api/reviews/999999")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                // Assert
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void updateReviewReturnsErrorWhenRatingIsInvalid() throws Exception {
+        // Arrange
+        Quiz quiz = quizRepository.save(new Quiz("Java Basics", "Test your Java knowledge", "SOF001", true));
+        Review review = reviewRepository.save(new Review("Student", 3, "Okay quiz", quiz));
+        String requestBody = """
+                { "nickname": "Minh", "rating": 7, "text": "Great quiz!" }
+                """;
+
+        // Act
+        this.mockMvc.perform(put("/api/reviews/" + review.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                // Assert
+                .andExpect(status().isBadRequest());
+
+        Review unchangedReview = reviewRepository.findById(review.getId()).orElseThrow();
+        assertThat(unchangedReview.getRating()).isEqualTo(3);
+    }
+
+    @Test
+    public void updateReviewReturnsErrorWhenNicknameIsEmpty() throws Exception {
+        // Arrange
+        Quiz quiz = quizRepository.save(new Quiz("Java Basics", "Test your Java knowledge", "SOF001", true));
+        Review review = reviewRepository.save(new Review("Student", 3, "Okay quiz", quiz));
+        String requestBody = """
+                { "nickname": "", "rating": 5, "text": "Great quiz!" }
+                """;
+
+        // Act
+        this.mockMvc.perform(put("/api/reviews/" + review.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                // Assert
+                .andExpect(status().isBadRequest());
     }
 }
