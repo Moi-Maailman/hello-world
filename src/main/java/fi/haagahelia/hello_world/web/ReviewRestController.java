@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-
+import org.springframework.web.bind.annotation.PutMapping;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -81,5 +81,33 @@ public class ReviewRestController {
 
         Review review = new Review(request.nickname().trim(), request.rating(), request.text().trim(), quiz);
         return ResponseEntity.status(HttpStatus.CREATED).body(reviewRepository.save(review));
+    }
+
+    // U4.1: edit a review
+    @PutMapping("/reviews/{id}")
+    public Review updateReview(@PathVariable Long id, @RequestBody ReviewRequestDTO request) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Review with id " + id + " does not exist"));
+
+        validateReviewRequest(request);
+
+        review.setNickname(request.nickname().trim());
+        review.setRating(request.rating());
+        review.setText(request.text().trim());
+        return reviewRepository.save(review);
+    }
+
+    // U4.1: check that the review data is valid
+    private void validateReviewRequest(ReviewRequestDTO request) {
+        if (request == null || request.nickname() == null || request.nickname().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nickname is required");
+        }
+        if (request.text() == null || request.text().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Review text is required");
+        }
+        if (request.rating() == null || request.rating() < 1 || request.rating() > 5) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rating must be between 1 and 5");
+        }
     }
 }
