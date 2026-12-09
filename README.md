@@ -142,6 +142,14 @@ On macOS, Linux, or Git Bash:
 ./mvnw test
 ```
 
+To run only the tests of one test class, for example the review tests:
+
+```bash
+./mvnw test -Dtest=ReviewRestControllerTest
+```
+
+The tests use a separate in-memory H2 database (configured in `src/test/resources/application.properties`), so running them does not change the development data. The test classes are in `src/test/java/fi/haagahelia/hello_world/web`, one class per REST API collection.
+
 ### Build the applications
 
 Build the backend on Windows:
