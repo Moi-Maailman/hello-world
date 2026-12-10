@@ -34,6 +34,7 @@ The application's data model consists of the following entities:
 - `Question`: represents a question belonging to a quiz. It contains the question text and difficulty level. A question can have many answer options.
 - `AnswerOption`: represents a possible answer to a question and indicates whether the option is correct. An answer option can be selected in many submitted answers.
 - `Answer`: represents an answer submitted by a student. It stores the selected answer option and the submission timestamp.
+- `Review`: represents a student's review of a quiz. It stores the reviewer's nickname, a numeric rating from 1 to 5, review text, and creation timestamp. A quiz can have many reviews.
 
 ```mermaid
 erDiagram
@@ -64,15 +65,23 @@ erDiagram
         Long id PK
         LocalDateTime createdAt
     }
+    Review {
+        Long id PK
+        String nickname
+        int rating
+        String text
+        LocalDateTime createdAt
+    }
     Category 1--0+ Quiz : "categorizes"
     Quiz 1--0+ Question : "contains"
+    Quiz 1--0+ Review : "has"
     Question 1--0+ AnswerOption : "has"
     AnswerOption 1--0+ Answer : "selected in"
 ```
 
 ## Developer guide
 
-- Database: stores categories, quizzes, questions, answer options and submitted answers. H2 is used for development and PostgreSQL for production.
+- Database: stores categories, quizzes, questions, answer options, submitted answers and quiz reviews. H2 is used for development and PostgreSQL for production.
 - Backend: uses Java 17, Spring Boot, Spring MVC, Spring Data JPA, Hibernate, Thymeleaf and Springdoc OpenAPI. It manages data, provides the teacher dashboard and exposes the REST API.
 - Frontend: uses JavaScript, React 19, React Router 7 and Vite 8. It provides the student dashboard and communicates with the backend through the REST API.
 
