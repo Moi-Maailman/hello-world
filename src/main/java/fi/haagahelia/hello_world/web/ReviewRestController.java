@@ -64,12 +64,16 @@ public class ReviewRestController {
     @Operation(summary = "Add a review to a quiz", description = "Creates a review for the quiz with the provided id. The request body contains the reviewer's nickname, a rating from 1 to 5 and the review text.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Review created successfully"),
-            @ApiResponse(responseCode = "400", description = "Nickname or text is missing, or rating is not between 1 and 5"),
+            @ApiResponse(responseCode = "400", description = "Quiz is not published, nickname or text is missing, or rating is not between 1 and 5"),
             @ApiResponse(responseCode = "404", description = "Quiz with the provided id does not exist")
     })
     @PostMapping("/quizzes/{id}/reviews")
     public ResponseEntity<Review> createReview(@PathVariable Long id, @RequestBody ReviewRequestDTO request) {
         Quiz quiz = findQuiz(id);
+
+        if (!quiz.isPublished()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot review an unpublished quiz");
+        }
 
         if (request == null || request.nickname() == null || request.nickname().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nickname is required");

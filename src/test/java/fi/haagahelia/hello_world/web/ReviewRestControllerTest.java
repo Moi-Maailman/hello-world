@@ -2,6 +2,7 @@ package fi.haagahelia.hello_world.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -52,6 +53,26 @@ class ReviewRestControllerTest {
         answerOptionRepository.deleteAll();
         questionRepository.deleteAll();
         quizRepository.deleteAll();
+    }
+
+    // U1.3: adding a review
+
+    @Test
+    public void createReviewDoesNotSaveReviewForUnpublishedQuiz() throws Exception {
+        // Arrange
+        Quiz quiz = quizRepository.save(new Quiz("Java Basics", "Test your Java knowledge", "SOF001", false));
+        String requestBody = """
+                { "nickname": "Student", "rating": 4, "text": "Good quiz" }
+                """;
+
+        // Act
+        this.mockMvc.perform(post("/api/quizzes/" + quiz.getId() + "/reviews")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                // Assert
+                .andExpect(status().isBadRequest());
+
+        assertThat(reviewRepository.count()).isZero();
     }
 
     // U3.5: deleting a review
